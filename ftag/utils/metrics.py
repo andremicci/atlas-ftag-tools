@@ -350,6 +350,9 @@ def calculate_rejection_error(
         raise ValueError(f"You passed as argument `n_counts` {n_counts} but it has to be larger 0.")
     if np.any(arr == 0):
         raise ValueError("One rejection value is 0, cannot calculate error.")
+    if np.all(arr <=1):
+        #if np.all(arr<=1)==true means that rej is calculated as 1-eff, arr=1-eff so eff=1-arr
+        return calculate_efficiency_error(1-arr,n_counts)
     if norm:
         return np.power(arr, 2) * calculate_efficiency_error(1 / arr, n_counts) / arr
     return np.power(arr, 2) * calculate_efficiency_error(1 / arr, n_counts)
@@ -403,7 +406,7 @@ def get_discriminant(
         # Get the probability name of the tagger/flavour combo + fraction value
         prob_name = f"{tagger}_{flav.px}"
         fraction_value = fraction_values[flav.frac_str]
-
+        
         # If fraction_value for the given flavour is zero, skip it
         if fraction_value == 0:
             continue
